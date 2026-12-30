@@ -260,5 +260,69 @@ def create_app(config_name: str = None) -> Flask:
 
     with app.app_context():
         db.create_all()
+        _bootstrap_admin_from_env(app)
 
     return app
+
+
+def _bootstrap_admin_from_env(app: Flask) -> None:
+    """Safely create an initial admin from environment variables if explicitly configured.
+
+    Intended for environments without interactive shell access (e.g., Render Free tier).
+    No credentials are hardcoded; runs only when ADMIN_EMAIL and ADMIN_PASSWORD are set
+    and no matching user exists yet.
+    """
+    if app.config.get("TESTING"):
+        return
+
+    raw_email = os.environ.get("ADMIN_EMAIL", "").strip()
+    raw_password = os.environ.get("ADMIN_PASSWORD", "")
+    raw_username = os.environ.get("ADMIN_USERNAME", "security_admin").strip()
+
+    if not raw_email or not raw_password:
+        return
+
+    from app.security.validation import (
+        log_security_event,
+        validate_email,
+        validate_password_strength,
+        validate_username,
+    )
+
+    ok_u, norm_username, _ = validate_username(raw_username)
+    ok_e, norm_email, _ = validate_email(raw_email)
+    ok_p, _ = validate_password_strength(raw_password)
+    if not (ok_u and ok_e and ok_p):
+        return
+
+    if User.query.filter_by(email=norm_email).first() or User.query.filter_by(username=norm_username).first():
+        return
+
+    from sqlalchemy.exc import IntegrityError
+
+    password_hash = bcrypt.generate_password_hash(
+        raw_password, rounds=app.config["BCRYPT_LOG_ROUNDS"]
+    ).decode("utf-8")
+
+    admin = User(
+        username=norm_username,
+        email=norm_email,
+        password_hash=password_hash,
+        role="admin",
+        is_active=True,
+        full_name="System Administrator",
+    )
+    db.session.add(admin)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return
+
+    log_security_event(
+        "ADMIN_BOOTSTRAPPED",
+        user_id=admin.id,
+        actor_email=admin.email,
+        severity="INFO",
+        details="Initial administrator account bootstrapped from environment variables.",
+    )
