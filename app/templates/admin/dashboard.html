@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – SecureAuth{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <span class="badge sa-badge-admin mb-2"><i class="bi bi-shield-fill-check me-1"></i>Administrator Console</span>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--sa-navy);">Security Operations Overview</h1>
+      <p class="text-muted mb-0">Monitor registered accounts, authentication events, and revoked tokens.</p>
+    </div>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-sa-primary btn-sm px-3">
+      <i class="bi bi-people me-1"></i>Manage Users
+    </a>
+  </div>
+
+  <div class="row g-3 g-md-4 mb-4">
+    <div class="col-6 col-lg-2">
+      <div class="sa-card p-3 p-md-4 h-100">
+        <div class="text-muted small fw-medium mb-1">Total Users</div>
+        <div class="sa-stat-value">{{ stats.total_users }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="sa-card p-3 p-md-4 h-100">
+        <div class="text-muted small fw-medium mb-1">Active</div>
+        <div class="sa-stat-value text-success">{{ stats.active_users }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="sa-card p-3 p-md-4 h-100">
+        <div class="text-muted small fw-medium mb-1">Deactivated</div>
+        <div class="sa-stat-value text-danger">{{ stats.inactive_users }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="sa-card p-3 p-md-4 h-100">
+        <div class="text-muted small fw-medium mb-1">Admins</div>
+        <div class="sa-stat-value text-primary">{{ stats.admin_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="sa-card p-3 p-md-4 h-100">
+        <div class="text-muted small fw-medium mb-1">Revoked JWTs</div>
+        <div class="sa-stat-value text-secondary">{{ stats.revoked_tokens }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="sa-card p-3 p-md-4 h-100">
+        <div class="text-muted small fw-medium mb-1">Failed Logins</div>
+        <div class="sa-stat-value text-warning">{{ stats.failed_logins }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sa-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0" style="color: var(--sa-navy);">
+        <i class="bi bi-journal-code me-2 text-primary"></i>Recent Security Audit Events
+      </h5>
+      <span class="badge bg-light text-muted border">Latest 15 events</span>
+    </div>
+
+    {% if recent_events %}
+      <div class="table-responsive">
+        <table class="table sa-table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Event Type</th>
+              <th>Severity</th>
+              <th>Actor</th>
+              <th>IP Address</th>
+              <th>Details</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ev in recent_events %}
+              <tr>
+                <td><span class="sa-mono fw-semibold">{{ ev.event_type }}</span></td>
+                <td>
+                  {% if ev.severity == 'CRITICAL' %}
+                    <span class="badge bg-danger-subtle text-danger">CRITICAL</span>
+                  {% elif ev.severity == 'WARNING' %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis">WARNING</span>
+                  {% else %}
+                    <span class="badge bg-info-subtle text-info-emphasis">INFO</span>
+                  {% endif %}
+                </td>
+                <td class="small">{{ ev.actor_email or 'anonymous' }}</td>
+                <td class="sa-mono text-muted">{{ ev.ip_address or '—' }}</td>
+                <td class="small text-muted">{{ ev.details or '—' }}</td>
+                <td class="small text-muted text-nowrap">{{ ev.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted small mb-0">No security events have been recorded yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

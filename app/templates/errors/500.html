@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}500 Internal Server Error – SecureAuth{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center">
+      <div class="sa-card p-5">
+        <div class="sa-icon-box sa-icon-amber mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.9rem;">
+          <i class="bi bi-exclamation-octagon"></i>
+        </div>
+        <div class="sa-error-code mb-2">500</div>
+        <h1 class="h4 fw-bold mb-2" style="color: var(--sa-navy);">Something Went Wrong</h1>
+        <p class="text-muted mb-4">
+          An unexpected server error occurred. For your security, technical details, stack traces, and database queries are hidden. Please try again later.
+        </p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-sa-primary px-4">
+          <i class="bi bi-house-door me-1"></i>Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

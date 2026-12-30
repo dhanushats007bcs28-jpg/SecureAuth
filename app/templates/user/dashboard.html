@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard – SecureAuth{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1" style="color: var(--sa-navy);">
+        Welcome back, {{ current_user.full_name or current_user.username }}
+      </h1>
+      <p class="text-muted mb-0">Manage your account settings, security credentials, and personal activity log.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('user.profile') }}" class="btn btn-outline-primary btn-sm px-3">
+        <i class="bi bi-person-gear me-1"></i>Edit Profile
+      </a>
+      <a href="{{ url_for('user.change_password') }}" class="btn btn-sa-primary btn-sm px-3">
+        <i class="bi bi-key me-1"></i>Change Password
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="sa-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="text-muted small fw-medium">Account Status</span>
+          <i class="bi bi-check-circle-fill text-success fs-5"></i>
+        </div>
+        <div class="h5 fw-bold mb-1">
+          {% if current_user.is_active %}
+            <span class="badge sa-badge-active">Active</span>
+          {% else %}
+            <span class="badge sa-badge-inactive">Inactive</span>
+          {% endif %}
+        </div>
+        <div class="small text-muted">Verified on server</div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="sa-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="text-muted small fw-medium">Assigned Role</span>
+          <i class="bi bi-shield-fill-check text-primary fs-5"></i>
+        </div>
+        <div class="h5 fw-bold mb-1">
+          <span class="badge {% if current_user.role == 'admin' %}sa-badge-admin{% else %}sa-badge-user{% endif %}">
+            {{ current_user.role|capitalize }}
+          </span>
+        </div>
+        <div class="small text-muted">Backend RBAC enforced</div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="sa-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="text-muted small fw-medium">Session Auth</span>
+          <i class="bi bi-key-fill text-info fs-5"></i>
+        </div>
+        <div class="h5 fw-bold mb-1 text-dark">JWT (HttpOnly)</div>
+        <div class="small text-muted">Revocable on logout</div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="sa-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="text-muted small fw-medium">Last Sign In</span>
+          <i class="bi bi-clock-history text-secondary fs-5"></i>
+        </div>
+        <div class="fw-bold mb-1 small text-dark">
+          {{ current_user.last_login_at.strftime('%Y-%m-%d %H:%M UTC') if current_user.last_login_at else 'First session' }}
+        </div>
+        <div class="small text-muted">Member since {{ current_user.created_at.strftime('%b %Y') }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="sa-card p-4 h-100">
+        <h5 class="fw-bold mb-3" style="color: var(--sa-navy);">
+          <i class="bi bi-person-badge me-2 text-primary"></i>Account Overview
+        </h5>
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4 text-muted mb-2">Username</dt>
+          <dd class="col-sm-8 fw-medium mb-2">{{ current_user.username }}</dd>
+
+          <dt class="col-sm-4 text-muted mb-2">Email</dt>
+          <dd class="col-sm-8 fw-medium mb-2">{{ current_user.email }}</dd>
+
+          <dt class="col-sm-4 text-muted mb-2">Full Name</dt>
+          <dd class="col-sm-8 mb-2">{{ current_user.full_name or 'Not set yet' }}</dd>
+
+          <dt class="col-sm-4 text-muted mb-2">Bio</dt>
+          <dd class="col-sm-8 mb-2">{{ current_user.bio or 'No bio added yet.' }}</dd>
+
+          <dt class="col-sm-4 text-muted">Password Storage</dt>
+          <dd class="col-sm-8"><span class="badge bg-light text-dark border sa-mono">bcrypt hash</span></dd>
+        </dl>
+        {% if current_user.role == 'admin' %}
+          <hr class="my-3">
+          <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark btn-sm w-100">
+            <i class="bi bi-shield-check me-1"></i>Go to Administrator Dashboard
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="sa-card p-4 h-100">
+        <h5 class="fw-bold mb-3" style="color: var(--sa-navy);">
+          <i class="bi bi-activity me-2 text-primary"></i>Your Recent Security Activity
+        </h5>
+        {% if recent_events %}
+          <div class="table-responsive">
+            <table class="table sa-table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Severity</th>
+                  <th>IP Address</th>
+                  <th>Timestamp (UTC)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ev in recent_events %}
+                  <tr>
+                    <td><span class="sa-mono fw-medium">{{ ev.event_type }}</span></td>
+                    <td>
+                      {% if ev.severity == 'CRITICAL' %}
+                        <span class="badge bg-danger-subtle text-danger">CRITICAL</span>
+                      {% elif ev.severity == 'WARNING' %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis">WARNING</span>
+                      {% else %}
+                        <span class="badge bg-info-subtle text-info-emphasis">INFO</span>
+                      {% endif %}
+                    </td>
+                    <td class="sa-mono text-muted">{{ ev.ip_address or '—' }}</td>
+                    <td class="text-muted small">{{ ev.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No security events recorded for your account yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

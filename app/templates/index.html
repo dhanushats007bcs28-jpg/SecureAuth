@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}SecureAuth – Secure Authentication & Access Management{% endblock %}
+
+{% block content %}
+<section class="sa-hero">
+  <div class="container sa-hero-content">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="sa-pill mb-3">
+          <i class="bi bi-shield-fill-check"></i> OWASP-Aligned Web Security Architecture
+        </span>
+        <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.025em;">
+          Secure User Authentication &amp; Access Management
+        </h1>
+        <p class="lead text-light opacity-75 mb-4">
+          SecureAuth is a production-structured Flask web application demonstrating bcrypt password hashing, signed JWT authentication with token revocation, role-based access control, CSRF protection, rate limiting, and SQL injection prevention.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if current_user %}
+            <a href="{{ url_for('admin.dashboard') if current_user.role == 'admin' else url_for('user.dashboard') }}" class="btn btn-sa-primary btn-lg px-4">
+              <i class="bi bi-speedometer2 me-2"></i>Open Dashboard
+            </a>
+            <a href="{{ url_for('user.profile') }}" class="btn btn-sa-outline-light btn-lg px-4">
+              <i class="bi bi-person-gear me-2"></i>Manage Profile
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-sa-primary btn-lg px-4">
+              <i class="bi bi-person-plus me-2"></i>Create Secure Account
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-sa-outline-light btn-lg px-4">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="sa-hero-panel shadow-lg">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="fw-semibold text-white"><i class="bi bi-radar me-2 text-info"></i>Active Security Posture</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Enforced</span>
+          </div>
+          <div class="sa-control-row">
+            <span class="text-light opacity-75"><i class="bi bi-lock-fill text-info me-2"></i>Password Hashing</span>
+            <span class="sa-mono text-white">bcrypt (cost 12)</span>
+          </div>
+          <div class="sa-control-row">
+            <span class="text-light opacity-75"><i class="bi bi-key-fill text-info me-2"></i>Session Tokens</span>
+            <span class="sa-mono text-white">Signed JWT + Blocklist</span>
+          </div>
+          <div class="sa-control-row">
+            <span class="text-light opacity-75"><i class="bi bi-shield-shaded text-info me-2"></i>Authorization</span>
+            <span class="sa-mono text-white">Backend RBAC</span>
+          </div>
+          <div class="sa-control-row">
+            <span class="text-light opacity-75"><i class="bi bi-database-lock text-info me-2"></i>SQL Injection Defense</span>
+            <span class="sa-mono text-white">SQLAlchemy ORM</span>
+          </div>
+          <div class="sa-control-row">
+            <span class="text-light opacity-75"><i class="bi bi-speedometer text-info me-2"></i>Brute-Force Defense</span>
+            <span class="sa-mono text-white">5 req/min Rate Limit</span>
+          </div>
+          <div class="sa-control-row">
+            <span class="text-light opacity-75"><i class="bi bi-globe2 text-info me-2"></i>Browser Hardening</span>
+            <span class="sa-mono text-white">CSP + HttpOnly + CSRF</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold mb-2" style="color: var(--sa-navy);">Core Security Controls Implemented</h2>
+    <p class="text-muted mx-auto" style="max-width: 640px;">
+      Every layer of the authentication lifecycle is hardened on the server side rather than relying on client-side checks.
+    </p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+      <div class="sa-card sa-card-hover p-4 h-100">
+        <div class="sa-icon-box sa-icon-blue mb-3"><i class="bi bi-fingerprint"></i></div>
+        <h5 class="fw-semibold mb-2">bcrypt Password Hashing</h5>
+        <p class="text-muted small mb-0">
+          Passwords are salted and hashed using bcrypt with a configurable work factor before database storage. Plain-text passwords are never stored or logged.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sa-card sa-card-hover p-4 h-100">
+        <div class="sa-icon-box sa-icon-navy mb-3"><i class="bi bi-patch-check"></i></div>
+        <h5 class="fw-semibold mb-2">JWT Auth &amp; Revocation</h5>
+        <p class="text-muted small mb-0">
+          Signed JWT access tokens expire automatically and are stored in HttpOnly, SameSite cookies. Logout adds each token's JTI to a persistent blocklist.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sa-card sa-card-hover p-4 h-100">
+        <div class="sa-icon-box sa-icon-green mb-3"><i class="bi bi-diagram-3"></i></div>
+        <h5 class="fw-semibold mb-2">Role-Based Access Control</h5>
+        <p class="text-muted small mb-0">
+          Strict backend decorators verify user roles and active status on every protected route. Ordinary users cannot invoke admin endpoints even by crafting direct requests.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sa-card sa-card-hover p-4 h-100">
+        <div class="sa-icon-box sa-icon-amber mb-3"><i class="bi bi-database-check"></i></div>
+        <h5 class="fw-semibold mb-2">SQL Injection Prevention</h5>
+        <p class="text-muted small mb-0">
+          All database operations, including admin search filters, use parameterized SQLAlchemy ORM queries—never string-concatenated SQL.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sa-card sa-card-hover p-4 h-100">
+        <div class="sa-icon-box sa-icon-red mb-3"><i class="bi bi-shield-exclamation"></i></div>
+        <h5 class="fw-semibold mb-2">Brute-Force &amp; Enumeration Defense</h5>
+        <p class="text-muted small mb-0">
+          Login endpoints are rate-limited to deter automated attacks and return uniform error messages so attackers cannot determine whether an email is registered.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="sa-card sa-card-hover p-4 h-100">
+        <div class="sa-icon-box sa-icon-blue mb-3"><i class="bi bi-journal-text"></i></div>
+        <h5 class="fw-semibold mb-2">Security Audit Logging</h5>
+        <p class="text-muted small mb-0">
+          Registrations, logins, failures, revocations, role violations, and administrative changes are recorded in an audit log for visibility and incident review.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
